@@ -1,0 +1,13 @@
+{
+  "title": "nilrodes/GasFlux: EK80 Gas Flux and Bubble Radius Analysis",
+  "upload_type": "software",
+  "version": "v2.0.0",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "creators": [{"name": "Rodes, Nil"}],
+  "contributors": [{"name": "Betlem, Peter", "type": "Editor", "orcid": "0000-0002-6017-9415"}],
+  "description": "<p><strong>GasFlux v2.0.0</strong> estimates the gas flow of a single submarine bubble stream from static, broadband split-beam echosounder recordings (Simrad EK80 WBT Tube, ES38-18DK, 35&ndash;45 kHz) made from land-fast sea ice. It accompanies Rodes et al., <em>Acoustic monitoring and flux quantification of submarine gas seeps from land-fast sea ice</em>.</p><h2>Changes since v1.0.0</h2><ul><li>The two Jupyter notebooks are replaced by a Python package with station scripts and automated tests.</li><li>Bubble size is taken from beam-compensated single targets in each depth layer, no longer from volume backscattering strength (Sv).</li><li>Flux is obtained by echo integration of one bubble stream, corrected for the beam pattern at the split-beam angle of the stream.</li><li>Gas bubbles are modelled as oblate spheroids (aspect ratio 1.8, from video).</li><li>The sonar gain is re-derived from the sphere calibration, and rise speed is measured from the recordings.</li><li>Adds sensitivity cases, a Monte Carlo uncertainty estimate and the script for the flux figure.</li></ul><h2>Result and limitations</h2><p>Station EK-07: about 4 mmol CH<sub>4</sub> min<sup>&minus;1</sup> (scenario range 2&ndash;6). This is a model-dependent estimate, not validated against a reference flow or optically measured bubble sizes. Overlapping echoes bias it high in dense streams, and the synthetic flux-recovery test fails in that regime. The gas is assumed to be pure methane.</p><h2>Data</h2><p>Raw recordings, calibration and CTD profiles: <a href=\"https://doi.org/10.5281/zenodo.23261427\">doi:10.5281/zenodo.23261427</a>. See <code>README.md</code> for installation and run order.</p>",
+  "related_identifiers": [
+    {"identifier": "10.5281/zenodo.23261427", "relation": "references", "resource_type": "dataset", "scheme": "doi"}
+  ]
+}
