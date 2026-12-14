@@ -1,0 +1,32 @@
+# Per-station settings. Paths are relative to DATA_ROOT.
+# Station coordinates and CTD assignment follow the Zenodo ReadMe.txt.
+# Transducer depth: base 0.82 m below the air-ice interface (manuscript); the ice freeboard
+# (a few cm) is neglected.
+defaults:
+  transducer_depth_m: 0.82
+  calibration_xml: Cryo-seep-EK80-cal/cal/CalibrationDataFile-D20260318-T143745.xml
+stations:
+  EK-02:
+    date: 2026-03-18
+    raw_dir: Cryo-seep-EK80-02
+    ctd: CTD/CTD/CTD-05
+    # Ignored (Nil, 2026-12-04): the stream axis cannot be measured (fish, weak off-beam bubbles).
+    # The entry is kept only because tests of the file handling and masks read these files.
+    exclude: true
+  EK-04:
+    date: 2026-03-18
+    raw_dir: Cryo-seep-EK80-04   # also holds the sphere calibration recording
+    ctd: CTD/CTD/CTD-06
+  EK-06:
+    date: 2026-03-19
+    raw_dir: Cryo-seep-EK80-06
+    ctd: CTD/CTD/CTD-07
+    # CTD-07 salinity (16-18 PSU at -1.9 degC) is about 1 K below its own freezing point, so it is
+    # a sensor fault (CTD-03 and CTD-04 show the same). Confirmed by Nil 2026-12-04: salinity from
+    # CTD-08, temperature from CTD-07. The manuscript must state this substitution.
+    salinity_from: CTD/CTD/CTD-08
+  EK-07:
+    date: 2026-03-19             # repeat of the EK-02 seep, repositioned on top
+    raw_dir: Cryo-seep-EK80-07
+    ctd: CTD/CTD/CTD-08
+    primary: true

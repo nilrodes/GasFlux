@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "GasFlux: EK80 gas-flux and bubble-size analysis"
+type: software
+authors:
+  - family-names: Rodes
+    given-names: Nil
+version: "2.0.0"
+date-released: "2026-12-14"
+doi: 10.5281/zenodo.23413038
+repository-code: "https://github.com/nilrodes/GasFlux"
+license: CC-BY-4.0

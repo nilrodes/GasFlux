@@ -1,0 +1,2 @@
+# Copy to config/paths.local.yaml (gitignored) and point to the folder filled by scripts/download_data.py
+DATA_ROOT: C:/path/to/GasFlux_data

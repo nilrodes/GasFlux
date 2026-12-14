@@ -1,60 +1,84 @@
-# EK80 Gas Flux and Bubble Radius Analysis
+# GasFlux: EK80 gas-flux and bubble-size analysis
 
-This archive contains two Jupyter notebooks for acoustic analysis of gas seepage using EK80 echosounder data:
+Version 2.0.0. Gas flow of a single submarine bubble stream from static, broadband split-beam
+echosounder recordings (Simrad EK80 WBT Tube, ES38-18DK, 35–45 kHz) made from land-fast sea ice.
+The code accompanies Rodes et al., *Acoustic monitoring and flux quantification of submarine gas
+seeps from land-fast sea ice*.
 
-- `notebooks/BubbleRadius.ipynb` — broadband target-strength processing and bubble-radius estimation.
-- `notebooks/GasFlux.ipynb` — calibrated volume-backscattering processing, gas-flux calculations, plots, statistics, and Excel export.
+Version 2 replaces the two notebooks of version 1.0.0 (tag `v1.0.0`) with a tested Python package.
+The method changed: bubble size now comes from beam-compensated single targets instead of from Sv.
 
-## 1. Requirements
+## Method
 
-The Conda environment is defined in `environment.yml`. Create and activate it with:
+For each ping and 0.5 m depth layer, the echo-integrated backscatter is corrected for the beam
+pattern at the angle of the bubble stream, converted to a bubble number with the single-target size
+distribution of that layer, and multiplied by the measured rise speed. See
+[docs/method.md](docs/method.md) for the equations and [docs/calibration.md](docs/calibration.md)
+for the sphere calibration.
+
+## Install
+
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.12.
 
 ```bash
-conda env create -f environment.yml
-conda activate gasflux
+uv sync
 ```
 
-Launch Jupyter from the project root directory:
+## Data
+
+The raw recordings, calibration and CTD profiles are not in this repository. They are published at
+[doi:10.5281/zenodo.23261427](https://doi.org/10.5281/zenodo.23261427).
 
 ```bash
-jupyter lab
+uv run python scripts/download_data.py --data-root /path/to/GasFlux_data
 ```
 
-The notebooks import `project_config.py` from the project root, so running Jupyter from the root directory is recommended.
+Then copy `config/paths.example.yaml` to `config/paths.local.yaml` and set `DATA_ROOT` to that
+folder. Station settings are in `config/stations.yaml`.
 
-## 2. Input data
+## Run (station EK-07, the station reported in the paper)
 
-The raw echosounder recordings, calibration XML, and CTD profile are not distributed with this code archive. Obtain the data through the relevant project data-access route and place authorized copies in `data/`. Do not include data in a public release unless you have permission to redistribute them.
+```bash
+uv run python -m gasflux.rise_velocity EK-07   # rise speed
+uv run python scripts/run_station.py EK-07     # flux per ping and layer
+uv run python scripts/uncertainty.py EK-07     # sensitivities and Monte Carlo
+uv run python scripts/make_figures.py EK-07    # Figure 8
+```
 
-Expected filenames are configured in `project_config.py`:
+Results are written to `outputs/`.
 
-- `bubble_radius.raw` — input for the bubble-radius notebook.
-- `gas_flux_conversion.raw` — raw file used in the initial RAW-to-NetCDF conversion cell.
-- `gas_flux_analysis.raw` — raw file used for calibrated Sv/TS analysis.
-- `calibration.xml` — EK80 calibration XML.
-- `ctd_profile.csv` — CTD profile CSV.
+`scripts/video_shape.py` derives the bubble aspect ratio from GoPro footage of the EK-07 seep. The
+video is not part of the public dataset; the resulting distribution is in
+`config/video_shape_ek07.csv`.
 
-Edit the filenames or paths in `project_config.py` to match your available data. The CTD CSV is expected to have column names in the first row and units in the second row; it must include `Temperature` and `Salinity` columns. Review `mean_depth` in the notebook and set it to the appropriate site depth.
+## Result and limitations
 
-## 3. Run order
+Station EK-07: about 4 mmol CH4 min⁻¹ (about 90 mL min⁻¹ at STP), scenario range 2–6 mmol min⁻¹.
+This is a model-dependent estimate for one stream. It has not been validated against a reference
+flow or optically measured bubble sizes.
 
-1. Open the notebook from `notebooks/`.
-2. Run cells from top to bottom.
-3. Check the parameters and thresholds in the notebook against the manuscript methods before interpreting the results.
-4. `GasFlux.ipynb` writes the Excel summary to `outputs/EK80_Gas_Flux_Full_Summary.xlsx`. Converted NetCDF files are also written to `outputs/`.
+- Overlapping echoes can pass the single-target criteria and look like larger bubbles. In synthetic
+  streams with 0.7–3.4 bubbles per layer the flow was overestimated by 14–79 %, so the end-to-end
+  synthetic recovery test fails for dense streams.
+- A single stream angle neglects the lateral spread of the bubbles (flow could be 16–47 % higher).
+  Compensating each sample with its own angle gives 6.0–9.6 mmol min⁻¹, regarded as an upper bound.
+- Bubble shape matters: an aspect ratio of 1.5 or 2.3 instead of 1.8 changes the flow by +25 % or
+  −25 %, and spherical bubbles would double it.
+- The gas is assumed to be pure CH4 (ideal gas). No gas geochemistry is available.
+- Stations EK-04 and EK-06 are configured, but no results from them are reported: their streams were
+  in the beam only part of the time.
 
-## 4. Reproducibility and scientific cautions
+## Tests
 
-- These notebooks have been made portable by removing user-specific absolute paths and Windows-specific temporary directories.
-- The archive does not include the source recordings, calibration file, or CTD data; therefore the full workflow cannot be verified without access to those inputs.
-- The notebooks contain empirical thresholds and physical parameters. Verify their values, units, assumptions, and correspondence to the manuscript before publication. Path cleanup is not scientific validation of the calculation methods.
-- The notebooks have had saved cell outputs removed so that machine-specific paths and stale outputs are not inadvertently distributed. Re-run the notebooks to regenerate outputs.
-- This environment file declares the direct analysis dependencies rather than every transitive package in the original local environment. For strict long-term reproducibility, create and archive a tested lockfile after validating the environment on the target operating system.
+```bash
+uv run pytest
+```
 
-## 5. Output directory
+Some tests need the raw data. The expected failures (`xfail`) document the dense-stream bias.
 
-Generated NetCDF and Excel files are written to `outputs/`. This directory is intentionally empty in the source archive.
+## Licence and citation
 
-## 6. Citation and license
-
-Please cite the associated manuscript when using this code. A software license has not been assigned because the copyright holder and intended reuse terms have not yet been confirmed. Select and add a license before publicly releasing the archive.
+Code, documentation and data are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+see [LICENSE](LICENSE). Please cite the software
+([doi:10.5281/zenodo.23413038](https://doi.org/10.5281/zenodo.23413038), all versions) and the
+article; see [CITATION.cff](CITATION.cff).

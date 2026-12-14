@@ -1,0 +1,23 @@
+# Raw and derived data are published on Zenodo (10.5281/zenodo.23261427); never commit them.
+data/
+*.raw
+*.idx
+*.nc
+*.zarr/
+*.zip
+*.MP4
+*.mp4
+
+# Local configuration (data paths on this machine)
+config/paths.local.yaml
+
+# Generated outputs
+outputs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
